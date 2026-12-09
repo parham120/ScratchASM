@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ScratchASM | Dev</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
+    /* input داخل بلوک */
+.block-input {
+  background: rgba(255, 255, 255, 0.95);
+  border: none;
+  border-radius: 6px;
+  padding: 3px 8px;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #1e2a3a;
+  min-width: 55px;
+  max-width: 100px;
+  text-align: center;
+  outline: none;
+  cursor: text;
+  box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.block-input:focus {
+  box-shadow: inset 0 1px 3px rgba(0,0,0,0.15), 0 0 0 2px rgba(255,255,255,0.5);
+}
+
+/* بلوک روی workspace — قابل کلیک */
+.floating-block {
+  cursor: default;
+  user-select: none;
+}
+
+.floating-block .block-input {
+  cursor: text;
+  user-select: text;
+}
+
+/* دکمه حذف کنار بلوک workspace */
+.block-remove {
+  position: absolute;
+  top: -8px;
+  left: -8px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #ff4757;
+  color: white;
+  border: 2px solid white;
+  font-size: 12px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.floating-block:hover .block-remove {
+  opacity: 1;
+}
+
+/* دکمه «پاک کردن همه» */
+.clear-workspace {
+  position: absolute;
+  top: 18px;
+  left: 24px;
+  background: #ff4757;
+  color: white;
+  border: none;
+  padding: 8px 18px;
+  border-radius: 40px;
+  font-family: inherit;
+  font-weight: 600;
+  font-size: 0.8rem;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(255, 71, 87, 0.3);
+  transition: transform 0.1s, filter 0.1s;
+  z-index: 20;
+}
+
+.clear-workspace:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.1);
+}
+
+/* متن خروجی کد */
+.code-output {
+  font-family: 'Courier New', monospace;
+  font-size: 0.8rem;
+  line-height: 1.6;
+  background: #1e2b3c;
+  color: #a8e6cf;
+  padding: 12px;
+  border-radius: 8px;
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  white-space: pre;
+  direction: ltr;
+  text-align: left;
+}
+
+.code-output:empty::before {
+  content: 'کد شما اینجا نمایش داده می‌شود...';
+  color: #5b6e85;
+  font-style: italic;
+}
+
+/* دکمه کپی */
+#copy {
+  background: #4c97ff;
+  color: white;
+  border: none;
+  padding: 8px 22px;
+  border-radius: 40px;
+  font-weight: 600;
+  font-size: 0.85rem;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(76, 151, 255, 0.3);
+  transition: transform 0.1s, filter 0.1s;
+}
+
+#copy:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.1);
+}
+
+#copy:active {
+  transform: translateY(1px);
+}
+
+/* بلوک‌های پنل قابل کلیک هستن */
+.block-item {
+  cursor: pointer;
+}
+
+.block-item:active {
+  transform: scale(0.98);
+}
+    body {
+      font-family: 'Vazir', sans-serif;
+      background: #f0f4fa;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      color: #1e2a3a;
+    }
+
+    /* ---------- نوار بالا ---------- */
+    .top-bar {
+      background: linear-gradient(145deg, #1e2b3c, #0f1a26);
+      color: white;
+      padding: 12px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25);
+      border-bottom: 3px solid #4c97ff;
+      flex-shrink: 0;
+      z-index: 10;
+    }
+
+    .logo-area { display: flex; align-items: center; gap: 16px; }
+
+    .scratch-logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.8rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, #ff8c1a, #ffb347);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .scratch-logo span {
+      color: #0f1a26;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+      font-weight: 900;
+      -webkit-text-fill-color: #0f1a26;
+      background: linear-gradient(145deg, #ff9f4b, #ff7b00);
+      box-shadow: 0 4px 8px rgba(255, 140, 26, 0.4);
+    }
+
+    .menu-items {
+      display: flex;
+      gap: 28px;
+      font-weight: 500;
+      font-size: 0.95rem;
+      color: #cfddee;
+    }
+
+    .menu-items div {
+      cursor: default;
+      padding: 4px 0;
+      border-bottom: 2px solid transparent;
+      transition: 0.15s;
+    }
+
+    .menu-items div:hover { color: white; border-bottom-color: #4c97ff; }
+
+    .user-actions { display: flex; align-items: center; gap: 22px; }
+    .user-actions i { font-style: normal; font-size: 1.2rem; opacity: 0.8; }
+
+    .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: #0b1724;
+      background: linear-gradient(145deg, #6aafff, #2f7ae5);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+
+    /* ---------- چیدمان اصلی ---------- */
+    .main-container {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+      padding: 18px;
+      gap: 18px;
+      background: #e2eaf3;
+    }
+
+    /* ---------- پنل بلوک‌ها ---------- */
+    .blocks-panel {
+      width: 290px;
+      background: #ffffff;
+      border-radius: 28px;
+      box-shadow: 0 12px 28px rgba(0, 20, 40, 0.12);
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: #b7c8db #ffffff;
+    }
+
+    .blocks-panel::-webkit-scrollbar { width: 6px; }
+    .blocks-panel::-webkit-scrollbar-thumb { background: #b7c8db; border-radius: 10px; }
+
+    /* عنوان دسته — رنگ از JS ست می‌شه */
+    .category-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      color: #5b6e85;
+      margin: 16px 0 10px 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .category-title::before {
+      content: '';
+      width: 8px;
+      height: 8px;
+      border-radius: 4px;
+      background: var(--cat-color, #4c97ff);
+      display: inline-block;
+    }
+
+    /* بلوک‌ها — رنگ از JS ست می‌شه */
+    .block-item {
+      padding: 12px 18px;
+      border-radius: 100px;
+      margin-bottom: 10px;
+      font-size: 0.95rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border: 1px solid rgba(0, 0, 0, 0.06);
+      cursor: default;
+      transition: transform 0.06s, filter 0.1s;
+      position: relative;
+      padding-right: 26px;
+      background: var(--bg);
+      color: var(--fg);
+      border-bottom: 3px solid var(--border);
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.1);
+    }
+
+    .block-item::after {
+      content: '';
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 12px;
+      height: 12px;
+      background: inherit;
+      border-radius: 3px;
+      opacity: 0.6;
+    }
+
+    .block-item:hover { transform: translateY(-1px); filter: brightness(1.05); }
+
+    .block-icon { font-size: 1rem; opacity: 0.9; margin-left: 4px; }
+
+    /* ---------- فضای اصلی ---------- */
+    .workspace {
+      flex: 1;
+      background: #ffffff;
+      border-radius: 28px;
+      box-shadow: 0 12px 28px rgba(0, 20, 40, 0.12);
+      background-image:
+        linear-gradient(rgba(180, 200, 230, 0.2) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(180, 200, 230, 0.2) 1px, transparent 1px);
+      background-size: 28px 28px;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.9);
+    }
+
+    .workspace-label {
+      position: absolute;
+      top: 18px;
+      right: 24px;
+      background: rgba(255, 255, 255, 0.75);
+      backdrop-filter: blur(6px);
+      padding: 6px 18px;
+      border-radius: 40px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #2f4b6e;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      pointer-events: none;
+    }
+
+    /* بلوک‌های شناور روی بوم */
+    .floating-block {
+      position: absolute;
+      padding: 12px 24px 12px 18px;
+      border-radius: 100px;
+      font-weight: 500;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+      z-index: 5;
+      background: var(--bg);
+      color: var(--fg);
+      box-shadow: 0 6px 0 var(--border), 0 12px 18px rgba(0, 0, 0, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    /* ---------- پنل صحنه ---------- */
+    .stage-panel {
+      width: 260px;
+      background: #ffffff;
+      border-radius: 28px;
+      box-shadow: 0 12px 28px rgba(0, 20, 40, 0.12);
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .stage-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 600;
+      font-size: 1rem;
+    }
+
+    .stage-header span {
+      background: #eef4fe;
+      padding: 4px 14px;
+      border-radius: 40px;
+      font-size: 0.75rem;
+      color: #2f4b6e;
+    }
+
+    .stage-canvas {
+      background: #f8fcff;
+      border-radius: 18px;
+      flex: 1;
+      border: 2px dashed #b8cee8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #8aa3c0;
+      font-weight: 500;
+      font-size: 0.9rem;
+      flex-direction: column;
+      gap: 10px;
+      padding: 8px;
+      overflow: hidden;
+    }
+    .stage-canvas .scratch-cat { font-size: 3.5rem; }
+
+    .sprite-list {
+      display: flex;
+      gap: 12px;
+      background: #f3f7fe;
+      padding: 12px;
+      border-radius: 60px;
+      justify-content: center;
+    }
+
+    .sprite-item {
+      width: 44px;
+      height: 44px;
+      background: #dbe8fa;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      box-shadow: 0 4px 0 #b0c8e5;
+      border: 1px solid white;
+    }
+
+    .sprite-item:first-child { background: #ffd966; box-shadow: 0 4px 0 #d9a300; }
+
+    /* ---------- حالت خطا ---------- */
+    .error-box {
+      padding: 20px;
+      margin: 20px;
+      background: #ffe6e6;
+      border: 2px solid #ff6b6b;
+      border-radius: 12px;
+      color: #c92a2a;
+      font-weight: 500;
+      line-height: 1.8;
+    }
+
+    .error-box code {
+      background: rgba(0,0,0,0.08);
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-family: monospace;
+    }
+
+    @media (max-width: 1100px) {
+      .stage-panel { width: 220px; }
+      .blocks-panel { width: 240px; }
+      .menu-items { gap: 16px; font-size: 0.85rem; }
+    }
+/* انتخاب معماری */
+.arch-picker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-right: 18px;
+  padding: 6px 14px;
+  background: rgba(76, 151, 255, 0.15);
+  border-radius: 40px;
+  border: 1px solid rgba(76, 151, 255, 0.3);
+}
+
+.arch-picker label {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: #cfddee;
+}
+
+.arch-select {
+  background: #4c97ff;
+  color: white;
+  border: none;
+  padding: 5px 14px;
+  border-radius: 40px;
+  font-family: inherit;
+  font-weight: 600;
+  font-size: 0.85rem;
+  cursor: pointer;
+  outline: none;
+  transition: filter 0.15s;
+}
+
+.arch-select:hover {
+  filter: brightness(1.1);
+}
+
+.arch-select option {
+  background: #1e2b3c;
+  color: white;
+}
+  </style>
+</head>
+<body>
+
+  <!-- ========== نوار بالا ========== -->
+  <header class="top-bar">
+    <div class="logo-area">
+      <div class="scratch-logo"><span>🐱</span>اسکرچ اسمبلی</div>
+      <div class="menu-items">
+        <div>فایل</div>
+        <div>ویرایش</div>
+        <div>آموزش</div>
+        <div>درباره</div>
+      </div>
+      <div class="arch-picker">
+        <label for="archSelect">🖥️ معماری:</label>
+        <select id="archSelect" class="arch-select">
+          <!-- از JSON پر میشه -->
+        </select>
+      </div>
+    </div>
+    <div class="user-actions">
+      <i>🌐</i>
+      <i>⚙️</i>
+      <div class="avatar">اس</div>
+    </div>
+  </header>
+
+  <!-- ========== بدنه اصلی ========== -->
+  <div class="main-container">
+
+    <!-- پنل چپ — JS محتوا رو می‌سازه -->
+    <aside class="blocks-panel" id="blocksPanel">
+      <!-- اینجا به‌صورت خودکار از JSON پر می‌شه -->
+    </aside>
+
+    <!-- فضای اصلی -->
+    <main class="workspace" id="workspace">
+      <div class="workspace-label">✨ فضای اسکریپت — بلوک‌ها را اینجا بچین</div>
+      <button class="clear-workspace" id="clearWorkspace">🗑️ پاک کردن همه</button>
+    </main>
+
+    <!-- پنل صحنه -->
+    <aside class="stage-panel">
+      <div class="stage-header">خروجی<span>خروجی کد اسمبلی</span></div>
+      <div class="stage-canvas" id="stageCanvas">
+        <pre class="code-output" id="codeOutput"></pre>
+      </div>
+      <button id="copy" type="button">📋 کپی کد</button>
+      <div class="sprite-list">
+        <div class="sprite-item">🐱</div>
+        <div class="sprite-item">🐶</div>
+        <div class="sprite-item">🐼</div>
+        <div class="sprite-item">➕</div>
+      </div>
+    </aside>
+
+  <!-- ⚠️ اسکریپت اصلی در انتها لود می‌شه -->
+  <script src="app.js"></script>
+</body>
+</html>
