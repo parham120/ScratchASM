@@ -1,0 +1,358 @@
+{
+  "settings": {
+    "architecture": { "options": ["x86", "x86_64"], "default": "x86_64" }
+  },
+
+  "registers": {
+    "x86":    ["AL", "AH", "BL", "BH", "CL", "CH", "DL", "DH", "AX", "BX", "CX", "DX", "SI", "DI", "SP", "BP"],
+    "x86_64": ["RAX", "RBX", "RCX", "RDX", "RSI", "RDI", "RSP", "RBP"]
+  },
+
+  "categories": [
+    {
+      "id": "transfer",
+      "title": "🎒 جابجایی چیزها",
+      "color": "#4c97ff",
+      "borderColor": "#2f7ae5",
+      "textColor": "white",
+      "blocks": [
+        {
+          "id": "mov",
+          "icon": "📦",
+          "template": "MOV {dest}, {src}",
+          "displayName": "بذار توی {dest}، از {src}",
+          "inputs": [
+            { "name": "dest", "type": "register" },
+            { "name": "src",  "type": "register_or_value" }
+          ],
+          "description": "مقدار src را در dest کپی می‌کند"
+        },
+        {
+          "id": "push",
+          "icon": "⬆️",
+          "template": "PUSH {operand}",
+          "displayName": "بذار روی جعبه‌ها: {operand}",
+          "inputs": [{ "name": "operand", "type": "register_or_value" }],
+          "description": "مقدار را روی پشته می‌گذارد"
+        },
+        {
+          "id": "pop",
+          "icon": "⬇️",
+          "template": "POP {dest}",
+          "displayName": "از جعبه‌ها بردار و بذار توی {dest}",
+          "inputs": [{ "name": "dest", "type": "register" }],
+          "description": "از پشته به ثبات می‌خواند"
+        }
+      ]
+    },
+    {
+      "id": "arithmetic",
+      "title": "🧮 حساب و کتاب",
+      "color": "#59c059",
+      "borderColor": "#3ea33e",
+      "textColor": "white",
+      "blocks": [
+        {
+          "id": "add",
+          "icon": "➕",
+          "template": "ADD {dest}, {src}",
+          "displayName": "به {dest} اضافه کن {src}",
+          "inputs": [
+            { "name": "dest", "type": "register" },
+            { "name": "src",  "type": "register_or_value" }
+          ]
+        },
+        {
+          "id": "sub",
+          "icon": "➖",
+          "template": "SUB {dest}, {src}",
+          "displayName": "از {dest} کم کن {src}",
+          "inputs": [
+            { "name": "dest", "type": "register" },
+            { "name": "src",  "type": "register_or_value" }
+          ]
+        },
+        {
+          "id": "dec_cx",
+          "icon": "🔽",
+          "template": "dec cx",
+          "displayName": "یکی از شمارنده کم کن",
+          "inputs": [],
+          "description": "از CX یکی کم می‌کند (برای حلقه)"
+        },
+        {
+          "id": "inc_cx",
+          "icon": "🔼",
+          "template": "inc cx",
+          "displayName": "یکی به شمارنده اضافه کن",
+          "inputs": [],
+          "description": "به CX یکی اضافه می‌کند"
+        }
+      ]
+    },
+    {
+      "id": "flow",
+      "title": "🚦 راه و چاه",
+      "color": "#ffab19",
+      "borderColor": "#e09100",
+      "textColor": "#1e2a3a",
+      "blocks": [
+        {
+          "id": "start",
+          "icon": "🚀",
+          "template": "_start:",
+          "displayName": "شروع بازی!",
+          "inputs": [],
+          "description": "نقطه شروع برنامه"
+        },
+        {
+          "id": "label",
+          "icon": "🏷️",
+          "template": "{name}:",
+          "displayName": "اینجا اسم بذار: {name}",
+          "inputs": [{ "name": "name", "type": "text", "default": "my_label" }],
+          "description": "تعریف یک برچسب"
+        },
+        {
+          "id": "jmp",
+          "icon": "🐰",
+          "template": "JMP {label}",
+          "displayName": "بپر برو به {label}",
+          "inputs": [{ "name": "label", "type": "label_ref" }],
+          "description": "پرش به برچسب"
+        },
+        {
+          "id": "jmp_dollar",
+          "icon": "⏸️",
+          "template": "jmp $",
+          "displayName": "همین‌جا بمون (حلقه بی‌پایان)",
+          "inputs": [],
+          "description": "حلقه بی‌پایان — CPU اینجا متوقف می‌مونه"
+        },
+        {
+          "id": "call",
+          "icon": "📞",
+          "template": "CALL {label}",
+          "displayName": "زنگ بزن به {label}",
+          "inputs": [{ "name": "label", "type": "label_ref" }],
+          "description": "فراخوانی تابع"
+        },
+        {
+          "id": "ret",
+          "icon": "🔙",
+          "template": "RET",
+          "displayName": "برگرد!",
+          "inputs": [],
+          "description": "بازگشت از تابع"
+        },
+        {
+          "id": "jnz",
+          "icon": "🔁",
+          "template": "jnz {label}",
+          "displayName": "اگه صفر نبود، بپر به {label}",
+          "inputs": [{ "name": "label", "type": "label_ref" }],
+          "description": "پرش شرطی — وقتی شمارنده صفر نیست"
+        },
+        {
+          "id": "cmp_zero",
+          "icon": "0️⃣",
+          "template": "cmp cx, 0",
+          "displayName": "شمارنده رو با صفر مقایسه کن",
+          "inputs": [],
+          "description": "مقایسه CX با صفر (برای حلقه)"
+        }
+      ]
+    },
+    {
+      "id": "system",
+      "title": "⚙️ کارهای سیستمی",
+      "color": "#cf63cf",
+      "borderColor": "#a84ba8",
+      "textColor": "white",
+      "blocks": [
+        {
+          "id": "int",
+          "icon": "🔔",
+          "template": "INT {number}",
+          "displayName": "به سیستم زنگ بزن: {number}",
+          "inputs": [{ "name": "number", "type": "number", "default": "0x80" }]
+        },
+        {
+          "id": "hlt",
+          "icon": "🛑",
+          "template": "HLT",
+          "displayName": "بس کن!",
+          "inputs": []
+        },
+        {
+          "id": "nop",
+          "icon": "💤",
+          "template": "NOP",
+          "displayName": "هیچی نکن",
+          "inputs": []
+        }
+      ]
+    },
+    {
+      "id": "directives",
+      "title": "📋 آماده‌سازی",
+      "color": "#ffbf00",
+      "borderColor": "#d9a300",
+      "textColor": "#1e2a3a",
+      "blocks": [
+        {
+          "id": "section",
+          "icon": "🧺",
+          "template": "section {name}",
+          "displayName": "یه جعبه باز کن: {name}",
+          "inputs": [{ "name": "name", "type": "choice",
+                       "options": [".data", ".text", ".bss", ".rodata"] }]
+        },
+        {
+          "id": "db",
+          "icon": "🔤",
+          "template": "db {values}",
+          "displayName": "یه سری حرف بذار: {values}",
+          "inputs": [{ "name": "values", "type": "text", "default": "'Hello', 0" }]
+        },
+        {
+          "id": "global",
+          "icon": "🌍",
+          "template": "global {symbol}",
+          "displayName": "قابل دیدن کن: {symbol}",
+          "inputs": [{ "name": "symbol", "type": "text", "default": "_start" }]
+        }
+      ]
+    },
+    {
+      "id": "bootloader",
+      "title": "💾 بوت‌لودر (راه‌انداز)",
+      "color": "#e74c3c",
+      "borderColor": "#c0392b",
+      "textColor": "white",
+      "blocks": [
+        {
+          "id": "org",
+          "icon": "📍",
+          "template": "ORG {address}",
+          "displayName": "کد از اینجا شروع میشه: {address}",
+          "inputs": [{ "name": "address", "type": "text", "default": "0x7C00" }],
+          "description": "آدرس شروع کد در حافظه"
+        },
+        {
+          "id": "bits",
+          "icon": "🔢",
+          "template": "BITS {mode}",
+          "displayName": "حالت {mode} بیتی",
+          "inputs": [{ "name": "mode", "type": "choice", "default": "16",
+                       "options": ["16", "32", "64"] }]
+        },
+        {
+          "id": "boot_signature",
+          "icon": "✍️",
+          "template": "times 510-($-$$) db 0\ndw 0xAA55",
+          "displayName": "امضای بوت رو بذار (حتماً آخرش!)",
+          "inputs": []
+        },
+        {
+          "id": "cli",
+          "icon": "🔇",
+          "template": "cli",
+          "displayName": "وقفه‌ها رو خاموش کن",
+          "inputs": []
+        },
+        {
+          "id": "sti",
+          "icon": "🔊",
+          "template": "sti",
+          "displayName": "وقفه‌ها رو روشن کن",
+          "inputs": []
+        },
+        {
+          "id": "clear_screen",
+          "icon": "🧹",
+          "template": "mov ax, 0x0003\nint 0x10",
+          "displayName": "صفحه رو پاک کن",
+          "inputs": []
+        },
+        {
+          "id": "print_char",
+          "icon": "🖨️",
+          "template": "mov ah, 0x0E\nmov al, {char}\nint 0x10",
+          "displayName": "چاپ کن: {char}",
+          "inputs": [{ "name": "char", "type": "text", "default": "'H'" }]
+        },
+        {
+          "id": "read_key",
+          "icon": "⌨️",
+          "template": "mov ah, 0x00\nint 0x16",
+          "displayName": "منتظر کلید بمون",
+          "inputs": []
+        },
+        {
+          "id": "define_const",
+          "icon": "📌",
+          "template": "{name} equ {value}",
+          "displayName": "ثابت {name} = {value}",
+          "inputs": [
+            { "name": "name",  "type": "text", "default": "MY_CONST" },
+            { "name": "value", "type": "text", "default": "10" }
+          ]
+        },
+        {
+          "id": "repeat_times",
+          "icon": "🔂",
+          "template": "times {count} db {value}",
+          "displayName": "تکرار کن {count} بار، مقدار {value}",
+          "inputs": [
+            { "name": "count", "type": "number", "default": "10" },
+            { "name": "value", "type": "number", "default": "0" }
+          ]
+        },
+        {
+          "id": "print_string_inline",
+          "icon": "📝",
+          "template": "mov si, msg_{n}\ncall print_string\nmsg_{n}: db {text}, 0",
+          "displayName": "چاپ کن: {text}",
+          "inputs": [
+            { "name": "text", "type": "text", "default": "'Hello!'" },
+            { "name": "n", "type": "number", "default": "1" }
+          ],
+          "autoAppend": false
+        },
+        {
+          "id": "print_string_func",
+          "icon": "🧰",
+          "template": "print_string:\n    lodsb\n    cmp al, 0\n    je .done\n    mov ah, 0x0E\n    int 0x10\n    jmp print_string\n.done:\n    ret",
+          "displayName": "تابع چاپ متن رو اضافه کن",
+          "inputs": [],
+          "autoAppend": true
+        },
+        {
+          "id": "enable_a20",
+          "icon": "🚪",
+          "template": "in al, 0x92\nor al, 2\nout 0x92, al",
+          "displayName": "در A20 رو باز کن",
+          "inputs": []
+        },
+        {
+          "id": "disk_read",
+          "icon": "💿",
+          "template": "mov ah, 0x02\nmov al, {sectors}\nmov ch, 0\nmov cl, 2\nmov dh, 0\nmov bx, {buffer}\nint 0x13",
+          "displayName": "از دیسک {sectors} سکتور بخون به {buffer}",
+          "inputs": [
+            { "name": "sectors", "type": "number", "default": "1" },
+            { "name": "buffer",  "type": "text",   "default": "0x7E00" }
+          ]
+        },
+        {
+          "id": "load_gdt",
+          "icon": "📊",
+          "template": "lgdt [{gdt}]",
+          "displayName": "GDT رو بارگذاری کن از {gdt}",
+          "inputs": [{ "name": "gdt", "type": "text", "default": "gdt_descriptor" }]
+        }
+      ]
+    }
+  ]
+}
